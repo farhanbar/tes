@@ -1,4 +1,3 @@
-// Temporary storage for todo items
 let todos = [];
 
 // Add new todo
@@ -11,86 +10,96 @@ function addTodo() {
         return;
     }
 
-    const newTodo = {
+    todos.push({
         todo: todoInput.value.trim(),
         date: todoDate.value,
         status: 'pending'
-    };
+    });
 
-    todos.push(newTodo);
     todoInput.value = '';
     todoDate.value = '';
 
     renderTodos();
 }
 
-// Render todos
+// Render todos without innerHTML
 function renderTodos(list = todos) {
     const todoList = document.getElementById('todo-list');
     todoList.innerHTML = '';
 
     if (list.length === 0) {
-        todoList.innerHTML = `
-            <tr>
-                <td colspan="4" class="text-center py-4 text-slate-500">
-                    No task found
-                </td>
-            </tr>`;
+        const row = document.createElement('tr');
+        const cell = document.createElement('td');
+
+        cell.colSpan = 4;
+        cell.textContent = 'No task found';
+        cell.className = 'text-center py-4 text-slate-500';
+
+        row.appendChild(cell);
+        todoList.appendChild(row);
         return;
     }
 
     list.forEach((item, index) => {
-        todoList.innerHTML += `
-            <tr class="border-b border-slate-700">
-                <td>${item.todo}</td>
-                <td class="text-slate-400">${item.date}</td>
-                <td>
-                    <span class="${
-                        item.status === 'done'
-                            ? 'text-green-400'
-                            : 'text-yellow-400'
-                    }">
-                        ${item.status.toUpperCase()}
-                    </span>
-                </td>
-                <td class="flex gap-2 py-2">
-                    <button
-                        onclick="toggleStatus(${index})"
-                        class="px-2 py-1 bg-slate-600 rounded text-xs hover:bg-slate-700"
-                    >
-                        DONE
-                    </button>
-                    <button
-                        onclick="deleteTodo(${index})"
-                        class="px-2 py-1 bg-red-600 rounded text-xs hover:bg-red-700"
-                    >
-                        DELETE
-                    </button>
-                </td>
-            </tr>`;
+        const row = document.createElement('tr');
+        row.className = 'border-b border-slate-700';
+
+        // Task
+        const taskTd = document.createElement('td');
+        taskTd.textContent = item.todo;
+
+        // Date
+        const dateTd = document.createElement('td');
+        dateTd.textContent = item.date;
+        dateTd.className = 'text-slate-400';
+
+        // Status
+        const statusTd = document.createElement('td');
+        statusTd.textContent = item.status.toUpperCase();
+        statusTd.className =
+            item.status === 'done'
+                ? 'text-green-400'
+                : 'text-yellow-400';
+
+        // Actions
+        const actionTd = document.createElement('td');
+        actionTd.className = 'flex gap-2 py-2';
+
+        const doneBtn = document.createElement('button');
+        doneBtn.textContent = 'DONE';
+        doneBtn.className =
+            'px-2 py-1 bg-slate-600 rounded text-xs hover:bg-slate-700';
+        doneBtn.onclick = () => toggleStatus(index);
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.textContent = 'DELETE';
+        deleteBtn.className =
+            'px-2 py-1 bg-red-600 rounded text-xs hover:bg-red-700';
+        deleteBtn.onclick = () => deleteTodo(index);
+
+        actionTd.append(doneBtn, deleteBtn);
+
+        row.append(taskTd, dateTd, statusTd, actionTd);
+        todoList.appendChild(row);
     });
 }
 
-// Toggle status
 function toggleStatus(index) {
     todos[index].status =
         todos[index].status === 'pending' ? 'done' : 'pending';
     renderTodos();
 }
 
-// Delete one todo
 function deleteTodo(index) {
     todos.splice(index, 1);
     renderTodos();
 }
 
-// Delete all todos
 function deleteAllTodos() {
     todos = [];
     renderTodos();
 }
 
-// Filter by status
 function filterTodos() {
     const filter = document.getElementById('status-filter').value;
 
@@ -99,6 +108,5 @@ function filterTodos() {
         return;
     }
 
-    const filtered = todos.filter(todo => todo.status === filter);
-    renderTodos(filtered);
+    renderTodos(todos.filter(todo => todo.status === filter));
 }
